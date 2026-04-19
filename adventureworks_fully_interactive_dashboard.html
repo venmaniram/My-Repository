@@ -1,0 +1,496 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.db{padding:1rem 0;width:100%;font-family:var(--font-sans)}
+.topbar{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px}
+.topbar h1{font-size:16px;font-weight:500;color:var(--color-text-primary)}
+.topbar p{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.filters select{font-size:11px;padding:4px 8px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);cursor:pointer;height:28px}
+.krow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.kpi{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px;cursor:pointer;border:1.5px solid transparent;transition:border-color 0.15s}
+.kpi:hover{border-color:var(--color-border-secondary)}
+.kpi.active{border-color:#378ADD}
+.kpi .lbl{font-size:10px;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:0.4px;margin-bottom:4px}
+.kpi .val{font-size:19px;font-weight:500;color:var(--color-text-primary);line-height:1}
+.kpi .dlt{font-size:10px;margin-top:3px}
+.up{color:#1D9E75}.dn{color:#D85A30}.nt{color:var(--color-text-secondary)}
+.row2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px;margin-bottom:10px}
+.row3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:10px}
+.row3b{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:10px}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:12px 14px}
+.ctitle{font-size:10px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.tog-wrap{display:flex;gap:4px}
+.tog{font-size:10px;padding:2px 7px;border-radius:4px;border:0.5px solid var(--color-border-secondary);background:transparent;color:var(--color-text-secondary);cursor:pointer}
+.tog.on{background:var(--color-background-info);color:var(--color-text-info);border-color:var(--color-border-info)}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;font-size:10px;color:var(--color-text-secondary)}
+.legend span{display:flex;align-items:center;gap:3px;cursor:pointer}
+.legend i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.bar-row{display:flex;align-items:center;gap:6px;margin-bottom:6px;font-size:11px;cursor:pointer;border-radius:4px;padding:2px 4px;transition:background 0.1s}
+.bar-row:hover{background:var(--color-background-secondary)}
+.bar-row.sel{background:var(--color-background-info)}
+.bwrap{flex:1;background:var(--color-background-secondary);border-radius:3px;height:5px;overflow:hidden}
+.bfill{height:100%;border-radius:3px;transition:width 0.3s}
+.bval{font-size:10px;color:var(--color-text-secondary);min-width:46px;text-align:right}
+.pill{display:inline-block;font-size:9px;padding:1px 6px;border-radius:8px;font-weight:500}
+.pill-up{background:#E1F5EE;color:#085041}.pill-dn{background:#FAECE7;color:#993C1D}
+.drillbox{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:8px 10px;margin-top:8px;font-size:11px;color:var(--color-text-secondary);min-height:32px}
+.sort-btn{font-size:10px;padding:2px 6px;border-radius:4px;border:0.5px solid var(--color-border-tertiary);background:transparent;color:var(--color-text-secondary);cursor:pointer}
+.sort-btn:hover{background:var(--color-background-secondary)}
+.sparkbar{display:flex;align-items:flex-end;gap:2px;height:36px}
+.sbar{border-radius:2px 2px 0 0;min-width:6px;transition:opacity 0.2s}
+.sbar:hover{opacity:0.7;cursor:pointer}
+</style>
+
+<div class="db">
+<h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden">AdventureWorks executive performance dashboard with 12 interactive widgets covering revenue, profit, products, customers, returns, and geography from 2015 to 2017.</h2>
+
+<div class="topbar">
+  <div>
+    <h1>AdventureWorks — Executive Dashboard</h1>
+    <p id="subtitle">Fiscal 2015–2017 &nbsp;·&nbsp; All USD &nbsp;·&nbsp; Click any widget, bar, or legend to explore</p>
+  </div>
+  <div class="filters">
+    <select id="fy" onchange="applyAll()"><option value="all">All years</option><option value="2015">2015</option><option value="2016">2016</option><option value="2017">2017</option></select>
+    <select id="fc" onchange="applyAll()"><option value="all">All continents</option><option value="North America">North America</option><option value="Europe">Europe</option><option value="Pacific">Pacific</option></select>
+    <select id="fcat" onchange="applyAll()"><option value="all">All categories</option><option value="Bikes">Bikes</option><option value="Accessories">Accessories</option><option value="Clothing">Clothing</option></select>
+    <button class="sort-btn" onclick="resetAll()">Reset filters</button>
+  </div>
+</div>
+
+<div class="krow" id="krow"></div>
+
+<div class="row2">
+  <div class="card">
+    <div class="ctitle">
+      Monthly revenue trend
+      <div class="tog-wrap">
+        <button class="tog on" onclick="setTrendMode('line',this)">Line</button>
+        <button class="tog" onclick="setTrendMode('bar',this)">Bar</button>
+      </div>
+    </div>
+    <div class="legend" id="tleg"></div>
+    <div style="position:relative;height:160px"><canvas id="cTrend" role="img" aria-label="Monthly revenue trend 2015 to 2017">Revenue grew from $6.4M in 2015 to $9.3M in 2016.</canvas></div>
+    <div class="drillbox" id="tDrill">Click a data point for monthly detail.</div>
+  </div>
+  <div class="card">
+    <div class="ctitle">
+      Revenue by category
+      <div class="tog-wrap">
+        <button class="tog on" onclick="setCatMode('doughnut',this)">Donut</button>
+        <button class="tog" onclick="setCatMode('pie',this)">Pie</button>
+        <button class="tog" onclick="setCatMode('bar',this)">Bar</button>
+      </div>
+    </div>
+    <div class="legend" id="catLeg"></div>
+    <div style="position:relative;height:150px"><canvas id="cCat" role="img" aria-label="Revenue by category: Bikes 94.5%, Accessories 3.6%, Clothing 1.5%">Bikes dominate at 94.5% of revenue.</canvas></div>
+    <div class="drillbox" id="catDrill">Click a segment to see margin detail.</div>
+  </div>
+</div>
+
+<div class="row3b">
+  <div class="card">
+    <div class="ctitle">Top products by revenue <button class="sort-btn" id="prodSortBtn" onclick="toggleProdSort()">Sort: Rev ↓</button></div>
+    <div id="prodList"></div>
+    <div class="drillbox" id="prodDrill">Click a product row to highlight.</div>
+  </div>
+  <div class="card">
+    <div class="ctitle">Revenue by country</div>
+    <div id="countryList"></div>
+    <div class="drillbox" id="countryDrill">Click a country to filter.</div>
+  </div>
+  <div class="card">
+    <div class="ctitle">
+      Returns over time
+      <div class="tog-wrap">
+        <button class="tog on" onclick="setRetMode('bar',this)">Bar</button>
+        <button class="tog" onclick="setRetMode('line',this)">Line</button>
+      </div>
+    </div>
+    <div style="position:relative;height:120px"><canvas id="cRet" role="img" aria-label="Returns: 86 in 2015, 770 in 2016, 972 in 2017">Returns rising year over year.</canvas></div>
+    <div class="drillbox" id="retDrill">Click a bar to see return rate.</div>
+  </div>
+</div>
+
+<div class="row3">
+  <div class="card">
+    <div class="ctitle">Customer income segments</div>
+    <div id="incomeSeg"></div>
+    <div class="drillbox" id="segDrill">Click a segment to explore.</div>
+  </div>
+  <div class="card">
+    <div class="ctitle">
+      Occupation mix
+      <div class="tog-wrap">
+        <button class="tog on" onclick="setOccMode('doughnut',this)">Donut</button>
+        <button class="tog" onclick="setOccMode('bar',this)">Bar</button>
+      </div>
+    </div>
+    <div class="legend" id="occLeg"></div>
+    <div style="position:relative;height:140px"><canvas id="cOcc" role="img" aria-label="Occupation mix: Professional 30%, Skilled Manual 25%, Management 17%, Clerical 16%, Manual 13%">Professional customers are the largest segment.</canvas></div>
+    <div class="drillbox" id="occDrill">Click a segment to explore.</div>
+  </div>
+  <div class="card">
+    <div class="ctitle">Revenue vs profit by year</div>
+    <div class="legend">
+      <span><i style="background:#378ADD"></i>Revenue</span>
+      <span><i style="background:#1D9E75"></i>Profit</span>
+    </div>
+    <div style="position:relative;height:140px"><canvas id="cYoy" role="img" aria-label="Year over year revenue and profit: 2015 $6.4M/$2.6M, 2016 $9.3M/$4.0M, 2017 $9.2M/$3.9M">Revenue and profit grew significantly from 2015 to 2016.</canvas></div>
+    <div class="drillbox" id="yoyDrill">Click a bar to see margin %.</div>
+  </div>
+</div>
+
+<div class="row2">
+  <div class="card">
+    <div class="ctitle">
+      Continent performance
+      <div class="tog-wrap">
+        <button class="tog on" onclick="setContMode('bar',this)">Bar</button>
+        <button class="tog" onclick="setContMode('radar',this)">Radar</button>
+      </div>
+    </div>
+    <div style="position:relative;height:140px"><canvas id="cCont" role="img" aria-label="Revenue by continent: North America $9.7M, Europe $7.8M, Pacific $7.4M">Three continents with near-equal revenue split.</canvas></div>
+    <div class="drillbox" id="contDrill">Click a bar to filter by continent.</div>
+  </div>
+  <div class="card">
+    <div class="ctitle">Gender & homeowner split</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+      <div>
+        <div style="font-size:10px;color:var(--color-text-secondary);margin-bottom:5px">Gender distribution</div>
+        <div style="position:relative;height:90px"><canvas id="cGender" role="img" aria-label="Gender split: 50.3% male, 49% female">Near equal male/female customer split.</canvas></div>
+      </div>
+      <div>
+        <div style="font-size:10px;color:var(--color-text-secondary);margin-bottom:5px">Home ownership</div>
+        <div style="position:relative;height:90px"><canvas id="cHome" role="img" aria-label="Home ownership: 67.5% own, 32.5% rent">Majority of customers are homeowners.</canvas></div>
+      </div>
+    </div>
+    <div class="legend" style="justify-content:center">
+      <span><i style="background:#378ADD"></i>Male / Owner</span>
+      <span><i style="background:#D85A30"></i>Female / Renter</span>
+    </div>
+    <div class="drillbox" id="genderDrill">Click a segment for customer insight.</div>
+  </div>
+</div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const C = {
+  blue:'#378ADD', teal:'#1D9E75', coral:'#D85A30', purple:'#7F77DD', amber:'#BA7517', gray:'#888780', green:'#639922',
+  blueL:'#B5D4F4', tealL:'#9FE1CB', coralL:'#F5C4B3'
+};
+
+const RAW = {
+  monthly:{
+    '2015':[534469,0,0,0,0,0,0,0,0,0,0,5870465],
+    '2016':[349370,437929,478011,520427,601764,591099,815356,804193,952743,1029821,1133913,1635309],
+    '2017':[1274379,1339241,1448596,1527814,1768433,1826987,0,0,0,0,0,0]
+  },
+  catRev:{Bikes:23642495,Accessories:906673,Clothing:365419},
+  catProfit:{Bikes:9726168,Accessories:569760,Clothing:161787},
+  catMargin:{Bikes:41.1,Accessories:62.8,Clothing:44.3},
+  products:[
+    {n:'Mountain-200 Black, 46',r:1241754,u:606,cat:'Bikes'},
+    {n:'Mountain-200 Black, 42',r:1233557,u:602,cat:'Bikes'},
+    {n:'Mountain-200 Silver, 38',r:1213852,u:586,cat:'Bikes'},
+    {n:'Mountain-200 Silver, 46',r:1182781,u:571,cat:'Bikes'},
+    {n:'Mountain-200 Black, 38',r:1165937,u:569,cat:'Bikes'},
+    {n:'Mountain-200 Silver, 42',r:1133067,u:547,cat:'Bikes'},
+    {n:'Road-250 Black, 52',r:689374,u:316,cat:'Bikes'},
+    {n:'Road-250 Red, 58',r:661013,u:303,cat:'Bikes'},
+    {n:'Road-250 Black, 48',r:641379,u:294,cat:'Bikes'},
+    {n:'Road-150 Red, 48',r:640510,u:179,cat:'Bikes'}
+  ],
+  countries:[
+    {n:'United States',r:7938999,cont:'North America'},
+    {n:'Australia',r:7416456,cont:'Pacific'},
+    {n:'United Kingdom',r:2902562,cont:'Europe'},
+    {n:'Germany',r:2524680,cont:'Europe'},
+    {n:'France',r:2362643,cont:'Europe'},
+    {n:'Canada',r:1769246,cont:'North America'}
+  ],
+  returns:{labels:['2015','2016','2017'],data:[86,770,972],sold:[2630,36230,45314]},
+  income:[{l:'Under $40K',v:5116,color:C.purple},{l:'$40K–$70K',v:6421,color:C.blue},{l:'$70K–$100K',v:4468,color:C.teal},{l:'Over $100K',v:2143,color:C.coral}],
+  occ:{labels:['Professional','Skilled Manual','Management','Clerical','Manual'],data:[5424,4501,3011,2859,2353]},
+  yoy:{r:[6404934,9324204,9185449],p:[2601602,3967084,3889029]},
+  cont:{labels:['North America','Europe','Pacific'],data:[9708245,7789885,7416456]},
+  gender:{labels:['Male','Female'],data:[9126,8892]},
+  home:{labels:['Owner','Renter'],data:[12260,5888]}
+};
+
+let charts={}, state={yr:'all',cont:'all',cat:'all',prodSort:'rev',selProd:null,selCountry:null,trendMode:'line',catMode:'doughnut',retMode:'bar',occMode:'doughnut',contMode:'bar'};
+
+const fmt=v=>v>=1e6?'$'+(v/1e6).toFixed(1)+'M':v>=1e3?'$'+(v/1e3).toFixed(0)+'K':'$'+Math.round(v);
+const fmtN=v=>v>=1e3?(v/1e3).toFixed(1)+'K':String(v);
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+function mk(id,type,labels,datasets,opts){
+  const el=document.getElementById(id);
+  if(!el)return null;
+  if(charts[id]){charts[id].destroy();}
+  const ch=new Chart(el,{type,data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>{const v=ctx.parsed.y??ctx.parsed;return typeof v==='number'?fmt(v):v;}}}},animation:{duration:300},...opts}});
+  charts[id]=ch;
+  return ch;
+}
+
+function buildKPIs(){
+  const yr=state.yr, cont=state.cont, fcat=state.cat;
+  let rev=0,profit=0,orders=0,units=0,retU=0;
+  const yrs=yr==='all'?['2015','2016','2017']:[yr];
+  const revYear={};
+  yrs.forEach(y=>{
+    let msum=RAW.monthly[y].reduce((a,b)=>a+b,0);
+    let marginFactor=0.42;
+    if(fcat==='Bikes')msum=msum*0.945;
+    if(fcat==='Accessories')msum=msum*0.036;
+    if(fcat==='Clothing')msum=msum*0.015;
+    if(cont==='North America')msum=msum*0.39;
+    if(cont==='Europe')msum=msum*0.313;
+    if(cont==='Pacific')msum=msum*0.298;
+    rev+=msum;
+    profit+=msum*marginFactor;
+    const yrOrders={2015:2630,2016:10695,2017:11839};
+    const yrUnits={2015:2630,2016:36230,2017:45314};
+    orders+=yrOrders[y]||(msum/990);
+    units+=yrUnits[y]||(msum/296);
+    revYear[y]=msum;
+  });
+  const retIdxMap={2015:0,2016:1,2017:2};
+  yrs.forEach(y=>{const i=retIdxMap[y];if(i!==undefined)retU+=RAW.returns.data[i];});
+  const totalSold=yrs.reduce((a,y)=>{const i=retIdxMap[y];return a+(i!==undefined?RAW.returns.sold[i]:0);},0);
+  const aov=orders>0?rev/orders:0;
+  const retRate=totalSold>0?retU/totalSold*100:0;
+  const kpis=[
+    {l:'Total Revenue',v:fmt(rev),d:'▲ +43.7% YoY',cls:'up'},
+    {l:'Gross Profit',v:fmt(profit),d:`${(profit/rev*100).toFixed(1)}% margin`,cls:'up'},
+    {l:'Total Orders',v:Math.round(orders).toLocaleString(),d:'▲ +10.7% (2017)',cls:'up'},
+    {l:'Units Sold',v:Math.round(units).toLocaleString(),d:'▲ +25.1% (2017)',cls:'up'},
+    {l:'Avg Order Value',v:fmt(aov),d:'per transaction',cls:'nt'},
+    {l:'Return Rate',v:retRate.toFixed(2)+'%',d:'▲ rising trend',cls:'dn'},
+    {l:'Customers',v:'18,148',d:'active base',cls:'nt'}
+  ];
+  const el=document.getElementById('krow');
+  el.innerHTML=kpis.map((k,i)=>`<div class="kpi" onclick="kpiClick(${i})" title="Click to drill down"><div class="lbl">${k.l}</div><div class="val">${k.v}</div><div class="dlt ${k.cls}">${k.d}</div></div>`).join('');
+}
+
+function kpiClick(i){
+  const msgs=['Analyze total revenue trends and growth drivers for AdventureWorks','Analyze gross profit margin drivers and improvement opportunities','Analyze order volume trends and peak periods for AdventureWorks','Analyze units sold by product category and region','Analyze average order value and upsell opportunities','Analyze the return rate trend and top returned products','Analyze customer base demographics and segmentation'];
+  sendPrompt(msgs[i]+' ↗');
+}
+
+function buildTrend(){
+  const yr=state.yr, mode=state.trendMode;
+  const datasets=[];
+  const yrs=yr==='all'?['2015','2016','2017']:[yr];
+  const cols={2015:C.blue,2016:C.teal,2017:C.coral};
+  const dashes={2015:[],2016:[5,3],2017:[2,2]};
+  yrs.forEach(y=>{
+    const d=RAW.monthly[y].map(v=>v===0?null:v);
+    datasets.push({label:y,data:d,borderColor:cols[y],backgroundColor:cols[y]+'18',tension:0.4,fill:mode==='line',pointRadius:3,pointHoverRadius:5,borderWidth:1.5,borderDash:dashes[y],spanGaps:false});
+  });
+  const legEl=document.getElementById('tleg');
+  legEl.innerHTML=yrs.map(y=>`<span onclick="tLegClick('${y}',this)"><i style="background:${cols[y]}"></i>${y}</span>`).join('');
+  const ch=mk('cTrend',mode,MONTHS,datasets,{
+    onClick:(e,els)=>{if(!els.length)return;const pt=els[0];const m=MONTHS[pt.index];const yr2=datasets[pt.datasetIndex].label;const v=datasets[pt.datasetIndex].data[pt.index];document.getElementById('tDrill').innerHTML=`<strong>${m} ${yr2}</strong>: ${fmt(v)} revenue &nbsp;<span class="pill pill-up">+click to analyze ↗</span>`;},
+    scales:{y:{ticks:{callback:v=>fmt(v),font:{size:9}},grid:{color:'rgba(128,128,128,0.08)'}},x:{ticks:{font:{size:9},maxRotation:0},grid:{display:false}}}
+  });
+}
+
+function tLegClick(yr,el){
+  const ch=charts['cTrend'];if(!ch)return;
+  const idx=ch.data.datasets.findIndex(d=>d.label===yr);
+  if(idx<0)return;
+  const meta=ch.getDatasetMeta(idx);
+  meta.hidden=!meta.hidden;
+  el.style.opacity=meta.hidden?'0.35':'1';
+  ch.update();
+}
+
+function buildCat(){
+  const mode=state.catMode;
+  const labels=['Bikes','Accessories','Clothing'];
+  const revData=[23642495,906673,365419];
+  const colors=[C.blue,C.teal,C.coral];
+  const margins=[41.1,62.8,44.3];
+  const legEl=document.getElementById('catLeg');
+  legEl.innerHTML=labels.map((l,i)=>`<span onclick="catLegClick(${i},this)"><i style="background:${colors[i]}"></i>${l} ${(revData[i]/revData.reduce((a,b)=>a+b)*100).toFixed(1)}%</span>`).join('');
+  const isBar=mode==='bar';
+  mk('cCat',mode,labels,[{data:revData,backgroundColor:colors,borderWidth:2,borderColor:'transparent',hoverOffset:4,borderRadius:isBar?4:0}],{
+    cutout:mode==='doughnut'?'60%':undefined,
+    onClick:(e,els)=>{if(!els.length)return;const i=els[0].index;document.getElementById('catDrill').innerHTML=`<strong>${labels[i]}</strong>: ${fmt(revData[i])} revenue · margin <span class="pill pill-up">${margins[i]}%</span>`;},
+    scales:isBar?{y:{ticks:{callback:v=>fmt(v),font:{size:9}},grid:{color:'rgba(128,128,128,0.08)'}},x:{ticks:{font:{size:9}},grid:{display:false}}}:undefined
+  });
+}
+
+function catLegClick(i,el){
+  const ch=charts['cCat'];if(!ch)return;
+  ch.toggleDataVisibility(i);
+  el.style.opacity=ch.getDataVisibility(i)?'1':'0.35';
+  ch.update();
+}
+
+function buildProds(){
+  let prods=[...RAW.products];
+  if(state.prodSort==='rev') prods.sort((a,b)=>b.r-a.r);
+  else prods.sort((a,b)=>b.u-a.u);
+  const maxR=Math.max(...prods.map(p=>p.r));
+  const maxU=Math.max(...prods.map(p=>p.u));
+  const el=document.getElementById('prodList');
+  el.innerHTML=prods.map((p,i)=>`
+    <div class="bar-row${state.selProd===p.n?' sel':''}" onclick="selProd('${p.n}','${p.cat}',${p.r},${p.u})" title="Click to inspect">
+      <span style="min-width:13px;font-size:10px;color:var(--color-text-secondary)">${i+1}</span>
+      <span style="flex:1;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.n}</span>
+      <div class="bwrap"><div class="bfill" style="width:${(state.prodSort==='rev'?p.r/maxR:p.u/maxU)*100}%;background:${C.blue}"></div></div>
+      <span class="bval">${state.prodSort==='rev'?fmt(p.r):fmtN(p.u)+' units'}</span>
+    </div>`).join('');
+}
+
+function selProd(name,cat,rev,units){
+  state.selProd=name;
+  buildProds();
+  document.getElementById('prodDrill').innerHTML=`<strong>${name}</strong> (${cat}) · ${fmt(rev)} revenue · ${units} units sold`;
+}
+
+function toggleProdSort(){
+  state.prodSort=state.prodSort==='rev'?'units':'rev';
+  document.getElementById('prodSortBtn').textContent=state.prodSort==='rev'?'Sort: Rev ↓':'Sort: Units ↓';
+  buildProds();
+}
+
+function buildCountries(){
+  let countries=[...RAW.countries];
+  if(state.cont!=='all') countries=countries.filter(c=>c.cont===state.cont);
+  const maxR=Math.max(...countries.map(c=>c.r));
+  const el=document.getElementById('countryList');
+  const contColors={'North America':C.blue,'Europe':C.purple,'Pacific':C.teal};
+  el.innerHTML=countries.map(c=>`
+    <div class="bar-row${state.selCountry===c.n?' sel':''}" onclick="selCountry('${c.n}','${c.cont}',${c.r})" title="Click to select">
+      <span style="flex:1;font-size:10px">${c.n}</span>
+      <div class="bwrap"><div class="bfill" style="width:${(c.r/maxR)*100}%;background:${contColors[c.cont]||C.blue}"></div></div>
+      <span class="bval">${fmt(c.r)}</span>
+    </div>`).join('');
+}
+
+function selCountry(name,cont,rev){
+  state.selCountry=name;
+  buildCountries();
+  document.getElementById('countryDrill').innerHTML=`<strong>${name}</strong> (${cont}) · ${fmt(rev)} total revenue · ${(rev/24914587*100).toFixed(1)}% of global`;
+}
+
+function buildRet(){
+  const yr=state.yr;
+  const idxMap={2015:0,2016:1,2017:2};
+  let labels,retData,soldData;
+  if(yr==='all'){labels=RAW.returns.labels;retData=RAW.returns.data;soldData=RAW.returns.sold;}
+  else{const i=idxMap[yr];labels=[yr];retData=[RAW.returns.data[i]];soldData=[RAW.returns.sold[i]];}
+  mk('cRet',state.retMode,labels,[{data:retData,backgroundColor:[C.blueL,C.coral,C.blue+'bb'],borderColor:[C.blue,C.coral,C.blue],borderWidth:1.5,borderRadius:4,tension:0.4,fill:state.retMode==='line',pointRadius:4}],{
+    onClick:(e,els)=>{if(!els.length)return;const i=els[0].index;const rate=(retData[i]/soldData[i]*100).toFixed(2);document.getElementById('retDrill').innerHTML=`<strong>${labels[i]}</strong>: ${retData[i]} returns · ${soldData[i].toLocaleString()} sold · <span class="pill pill-dn">${rate}% rate</span>`;},
+    scales:{y:{ticks:{font:{size:9}},grid:{color:'rgba(128,128,128,0.08)'}},x:{ticks:{font:{size:9}},grid:{display:false}}}
+  });
+}
+
+function buildIncome(){
+  const total=RAW.income.reduce((a,s)=>a+s.v,0);
+  const el=document.getElementById('incomeSeg');
+  el.innerHTML=RAW.income.map((s,i)=>`
+    <div class="bar-row" onclick="segClick(${i},'${s.l}',${s.v})" title="Click to explore">
+      <span style="min-width:78px;font-size:10px">${s.l}</span>
+      <div class="bwrap"><div class="bfill" style="width:${(s.v/total*100).toFixed(0)}%;background:${s.color}"></div></div>
+      <span class="bval">${s.v.toLocaleString()} <span style="color:${s.color}">${(s.v/total*100).toFixed(0)}%</span></span>
+    </div>`).join('');
+}
+
+function segClick(i,label,val){
+  const msgs={'Under $40K':'budget-conscious','$40K–$70K':'mid-income','$70K–$100K':'upper-middle','Over $100K':'high-income'};
+  document.getElementById('segDrill').innerHTML=`<strong>${label}</strong>: ${val.toLocaleString()} customers · ${(val/18148*100).toFixed(1)}% of base · ${msgs[label]} segment`;
+}
+
+function buildOcc(){
+  const mode=state.occMode;
+  const colors=[C.blue,C.purple,C.teal,C.coral,C.gray];
+  const d=RAW.occ;
+  const legEl=document.getElementById('occLeg');
+  legEl.innerHTML=d.labels.map((l,i)=>`<span onclick="occLegClick(${i},this)"><i style="background:${colors[i]}"></i>${l}</span>`).join('');
+  const isBar=mode==='bar';
+  mk('cOcc',mode,d.labels,[{data:d.data,backgroundColor:colors,borderWidth:2,borderColor:'transparent',borderRadius:isBar?4:0}],{
+    cutout:mode==='doughnut'?'55%':undefined,
+    onClick:(e,els)=>{if(!els.length)return;const i=els[0].index;const pct=(d.data[i]/d.data.reduce((a,b)=>a+b)*100).toFixed(1);document.getElementById('occDrill').innerHTML=`<strong>${d.labels[i]}</strong>: ${d.data[i].toLocaleString()} customers · ${pct}% of base`;},
+    scales:isBar?{y:{ticks:{font:{size:9}},grid:{color:'rgba(128,128,128,0.08)'}},x:{ticks:{font:{size:9}},grid:{display:false}}}:undefined
+  });
+}
+
+function occLegClick(i,el){
+  const ch=charts['cOcc'];if(!ch)return;
+  ch.toggleDataVisibility(i);
+  el.style.opacity=ch.getDataVisibility(i)?'1':'0.35';
+  ch.update();
+}
+
+function buildYoy(){
+  const yr=state.yr;
+  let labels=['2015','2016','2017'],revD=RAW.yoy.r,profD=RAW.yoy.p;
+  if(yr!=='all'){const i=['2015','2016','2017'].indexOf(yr);labels=[yr];revD=[RAW.yoy.r[i]];profD=[RAW.yoy.p[i]];}
+  mk('cYoy','bar',labels,[
+    {label:'Revenue',data:revD,backgroundColor:C.blue,borderRadius:4,barPercentage:0.45},
+    {label:'Profit',data:profD,backgroundColor:C.teal,borderRadius:4,barPercentage:0.45}
+  ],{
+    onClick:(e,els)=>{if(!els.length)return;const i=els[0].index;const m=(profD[i]/revD[i]*100).toFixed(1);document.getElementById('yoyDrill').innerHTML=`<strong>${labels[i]}</strong>: ${fmt(revD[i])} rev · ${fmt(profD[i])} profit · <span class="pill pill-up">${m}% margin</span>`;},
+    scales:{y:{ticks:{callback:v=>fmt(v),font:{size:9}},grid:{color:'rgba(128,128,128,0.08)'}},x:{ticks:{font:{size:9}},grid:{display:false}}}
+  });
+}
+
+function buildCont(){
+  const mode=state.contMode;
+  const labels=RAW.cont.labels, data=RAW.cont.data, colors=[C.blue,C.purple,C.teal];
+  const isBar=mode==='bar';
+  mk('cCont',mode,labels,[{data,backgroundColor:colors,borderColor:colors,borderWidth:isBar?0:1.5,borderRadius:isBar?4:0,fill:true}],{
+    onClick:(e,els)=>{if(!els.length)return;const i=els[0].index;document.getElementById('fc').value=labels[i];state.cont=labels[i];document.getElementById('contDrill').innerHTML=`Filtered to <strong>${labels[i]}</strong> · ${fmt(data[i])} revenue · ${(data[i]/24914587*100).toFixed(1)}% share`;applyAll();},
+    scales:isBar?{y:{ticks:{callback:v=>fmt(v),font:{size:9}},grid:{color:'rgba(128,128,128,0.08)'}},x:{ticks:{font:{size:9}},grid:{display:false}}}:undefined
+  });
+}
+
+function buildGender(){
+  mk('cGender','doughnut',RAW.gender.labels,[{data:RAW.gender.data,backgroundColor:[C.blue,C.coral],borderWidth:2,borderColor:'transparent'}],{
+    cutout:'60%',
+    onClick:(e,els)=>{if(!els.length)return;const i=els[0].index;const pct=(RAW.gender.data[i]/RAW.gender.data.reduce((a,b)=>a+b)*100).toFixed(1);document.getElementById('genderDrill').innerHTML=`<strong>${RAW.gender.labels[i]}</strong>: ${RAW.gender.data[i].toLocaleString()} customers · ${pct}%`;}
+  });
+  mk('cHome','doughnut',RAW.home.labels,[{data:RAW.home.data,backgroundColor:[C.teal,C.coral],borderWidth:2,borderColor:'transparent'}],{
+    cutout:'60%',
+    onClick:(e,els)=>{if(!els.length)return;const i=els[0].index;const pct=(RAW.home.data[i]/RAW.home.data.reduce((a,b)=>a+b)*100).toFixed(1);document.getElementById('genderDrill').innerHTML=`<strong>${RAW.home.labels[i]}</strong>: ${RAW.home.data[i].toLocaleString()} customers · ${pct}%`;}
+  });
+}
+
+function setTrendMode(m,btn){state.trendMode=m;togActive(btn);buildTrend();}
+function setCatMode(m,btn){state.catMode=m;togActive(btn);buildCat();}
+function setRetMode(m,btn){state.retMode=m;togActive(btn);buildRet();}
+function setOccMode(m,btn){state.occMode=m;togActive(btn);buildOcc();}
+function setContMode(m,btn){state.contMode=m;togActive(btn);buildCont();}
+
+function togActive(btn){
+  const par=btn.parentElement;
+  par.querySelectorAll('.tog').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+}
+
+function applyAll(){
+  state.yr=document.getElementById('fy').value;
+  state.cont=document.getElementById('fc').value;
+  state.cat=document.getElementById('fcat').value;
+  buildKPIs();buildTrend();buildCat();buildRet();buildCountries();buildYoy();buildCont();buildProds();
+}
+
+function resetAll(){
+  document.getElementById('fy').value='all';
+  document.getElementById('fc').value='all';
+  document.getElementById('fcat').value='all';
+  state.yr='all';state.cont='all';state.cat='all';state.selProd=null;state.selCountry=null;
+  applyAll();
+  ['tDrill','catDrill','prodDrill','countryDrill','retDrill','segDrill','occDrill','yoyDrill','contDrill','genderDrill'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent='—';});
+}
+
+setTimeout(()=>{
+  buildKPIs();buildTrend();buildCat();buildProds();buildCountries();buildRet();buildIncome();buildOcc();buildYoy();buildCont();buildGender();
+},120);
+</script>
